@@ -1,0 +1,1729 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>桌面图标三合一游乐场</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f6f7fa;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;overflow:hidden;user-select:none;background:#10162b}
+#wallpaper{position:fixed;inset:0;background:
+  radial-gradient(ellipse at 67% -14%,#5360af 0%,transparent 57%),
+  radial-gradient(ellipse at 98% 74%,#7a374f 0%,transparent 48%),
+  radial-gradient(ellipse at 5% 106%,#205665 0%,transparent 62%),
+  linear-gradient(151deg,#161a38,#101529 54%,#1a1a36)}
+#wallpaper::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#060b1626,transparent 35%,#09101838)}
+#wallpaper img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+#scene{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none}
+#toolbar{position:fixed;z-index:1;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 22px)}
+.glass{background:#1a1e28df;border:1px solid #ffffff38;border-radius:21px;
+  box-shadow:0 10px 30px #0005,inset 0 1px #ffffff0c;
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+#primary{display:flex;align-items:center;gap:3px;padding:5px 6px;flex-wrap:wrap;justify-content:center}
+#primary .group,#secondary .group{display:flex;align-items:center;gap:2px;flex-wrap:wrap;justify-content:center}
+#primary .group+.group{border-left:1px solid #ffffff26;padding-left:6px;margin-left:3px}
+#handle{align-self:stretch;display:grid;place-items:center;padding:0 7px 0 4px;cursor:grab;touch-action:none}
+#handle::after{content:"";width:10px;height:20px;background:radial-gradient(circle,#fff7 1px,transparent 1.4px) 0 0/4px 4px}
+#handle:active{cursor:grabbing}
+button{font:inherit;font-size:12px;color:#f5f7fc;background:none;border:0;white-space:nowrap;
+  border-radius:15px;padding:8px 10px;cursor:pointer;min-height:34px;transition:background .16s,color .16s}
+button:hover{background:#ffffff19}
+button:focus-visible{outline:2px solid #72baff;outline-offset:-2px}
+button[aria-pressed="true"]{color:#edfff8;background:#96f1cb27;box-shadow:inset 0 0 0 1px #baffde3d}
+#fileWarning{font-size:11px;font-weight:650;color:#ffbeab;padding:0 5px;white-space:nowrap}
+#protect[aria-pressed="true"]{color:#ffe8a1;background:#ffcf4928;box-shadow:inset 0 0 0 1px #ffd58163}
+button:disabled{opacity:.44;cursor:default}
+#quit{color:#ffd3ce}
+#destination{max-width:205px;overflow:hidden;text-overflow:ellipsis}
+#destinationMenu{position:fixed;z-index:3;width:min(316px,calc(100% - 22px));padding:9px;box-shadow:0 14px 36px #0008}
+#destinationMenu button{display:block;width:100%;text-align:left;border-radius:10px;padding:8px 10px}
+#destinationPath{font-size:11px;color:#cfdae5;padding:5px 10px 9px;overflow-wrap:anywhere;border-bottom:1px solid #ffffff20;margin:0 0 4px}
+#destinationMenu button[aria-pressed="true"]{color:#a8f0ce}
+#fileDialog{color:inherit;width:min(490px,calc(100% - 30px));max-height:calc(100% - 50px);padding:15px 18px}
+#fileDialog::backdrop{background:#0b131a66}
+#fileDialog h2{font-size:17px;margin:0}
+#fileDialog .head,#fileDialog .actions{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#fileDialog .actions{flex-wrap:wrap;padding-top:8px}
+#fileList{margin-top:9px;max-height:min(53vh,470px);overflow-y:auto;border-block:1px solid #ffffff24;
+  scrollbar-color:#ffffff3c transparent;padding:4px 2px}
+#fileList label{display:flex;gap:10px;align-items:center;color:#eff5fa;padding:7px 5px;font-size:13px;
+  border-radius:7px;cursor:pointer;min-width:0}
+#fileList label:hover{background:#ffffff17}
+#fileList span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fileList input{flex:none;accent-color:#9befcf}
+#fileList small{display:block;padding:10px}
+#fileList .source{display:block;font-size:10px;color:#b8c9d3}
+#fileFeedback{font-size:11px;color:#ffe0a9;margin:8px 3px 0}
+#browseFiles{color:#b9f5df}
+#fileCount{font-size:12px;color:#cddcde;white-space:nowrap}
+#applyFiles{background:#a6efd2;color:#10231c;font-weight:650}
+#applyFiles:hover{background:#c2f5e1}
+#secondary{display:grid;grid-template-rows:0fr;justify-content:center;opacity:0;pointer-events:none;
+  transition:grid-template-rows .24s ease,opacity .2s ease,margin .24s ease}
+#secondary.show{grid-template-rows:1fr;opacity:1;pointer-events:auto;margin-top:5px}
+#secondary .content{min-height:0;overflow:hidden;padding-inline:3px}
+#secondary .glass{padding:3px 5px;margin-bottom:5px}
+#tip{position:fixed;left:50%;bottom:15px;translate:-50% 0;max-width:calc(100vw - 32px);
+  width:max-content;padding:7px 12px;border-radius:14px;background:#10151bc9;border:1px solid #ffffff2e;
+  color:#f3f5f8;font-size:12px;text-align:center;pointer-events:none}
+#notice{position:fixed;top:100px;left:50%;translate:-50% 0;max-width:calc(100vw - 38px);width:max-content;
+  padding:9px 14px;border-radius:14px;background:#151c24ee;border:1px solid #ffffff43;font-size:13px;
+  text-align:center;opacity:0;transition:opacity .17s;pointer-events:none}
+#notice.show{opacity:1}
+#notice.problem{color:#ffd2a4}
+@media(max-width:950px){button{padding-inline:7px}#primary .group+.group{padding-left:3px;margin-left:0}#toolbar{top:10px}}
+@media(max-width:620px){#primary .group+.group{border:0}#tip{bottom:9px}}
+@media(prefers-reduced-motion:reduce){#secondary,button,#notice{transition:none}}
+</style>
+</head>
+<body>
+<div id="wallpaper" aria-hidden="true"></div>
+<canvas id="scene" tabindex="0" aria-label="桌面图标游乐场"></canvas>
+<div id="toolbar" aria-label="游乐场控制">
+  <div id="primary" class="glass">
+    <div id="handle" title="拖动控制栏" aria-hidden="true"></div>
+    <div class="group" aria-label="玩法">
+      <button data-mode="pool" aria-pressed="true">🎱 桌面台球</button>
+      <button data-mode="gravity" aria-pressed="false">🪐 重力 / 失重</button>
+      <button data-mode="sling" aria-pressed="false">🎯 桌面弹弓</button>
+    </div>
+    <div class="group" aria-label="文件操作">
+      <button id="spawn">🎭 加搞笑靶子</button>
+      <button id="destination" aria-expanded="false" aria-controls="destinationMenu">○ 去向：未设置</button>
+      <button id="playFiles">参赛文件</button>
+      <button id="protect" aria-pressed="false">🛡️ 文件保护：关</button>
+      <span id="fileWarning" title="进袋文件会被移入系统废纸篓，可以悔球复原">⚠️ 文件会删除</span>
+      <button id="undo" title="Z 悔球，Shift + Z 全部复原" disabled>↩️ 悔球复原 (0)</button>
+      <button id="clean">清理靶子</button>
+      <button id="quit">✕ 退出</button>
+    </div>
+  </div>
+  <div id="secondary" inert>
+    <div class="content">
+      <div class="group glass" id="gravityControls" hidden>
+        <button id="collapse" aria-pressed="true">⬇️ 重力塌方</button>
+        <button id="space" aria-pressed="false">🧑‍🚀 太空失重</button>
+        <button id="shake">🌪️ 猛摇一下</button>
+      </div>
+      <div class="group glass" id="slingControls" hidden>
+        <button id="rebuild">🔄 重新搭塔</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="destinationMenu" class="glass" role="group" aria-label="进袋去向" hidden>
+  <p id="destinationPath"></p>
+  <button id="chooseFolder">📁 选择本地文件夹…</button>
+  <button id="useTrash">🗑️ 使用系统废纸篓</button>
+  <button id="noDestination">○ 仅进球，不移动文件</button>
+</div>
+<dialog id="fileDialog" class="glass" aria-labelledby="fileDialogTitle">
+  <div class="head">
+    <h2 id="fileDialogTitle">选择要玩的文件</h2>
+    <span id="fileCount"></span>
+    <button id="closeFiles" aria-label="关闭选文件">✕</button>
+  </div>
+  <div id="fileList" aria-label="可参赛的文件"></div>
+  <p id="fileFeedback" role="status" hidden></p>
+  <div class="actions">
+    <button id="browseFiles">📂 从本机选文件…</button>
+    <button id="autoFiles">用桌面文件</button>
+    <button id="clearFiles">清空勾选</button>
+    <button id="applyFiles">开玩</button>
+  </div>
+</dialog>
+<div id="tip"></div>
+<div id="notice" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+
+const FIXED_DT = 1 / 120;
+const ITERATIONS = 3;
+const ICON_WIDTH = 76, ICON_HEIGHT = 92, ICON_SIZE = 60, ICON_RADIUS = 36;
+const CUE_RADIUS = 26, CUE_MASS = 1.35, POCKET_RADIUS = 58, POCKET_PULL = 85;
+const POOL_SPEED = 3400, POOL_PULL = 245, POOL_RESTITUTION = 0.90, POOL_DRAG = Math.pow(0.42, FIXED_DT);
+const FALL_GRAVITY = 2100, SLING_GRAVITY = 1600, SLING_PULL = 150;
+const TAU = 2 * Math.PI;
+const clamp = (value, low, high) => Math.max(low, Math.min(value, high));
+const random = (low, high) => low + Math.random() * (high - low);
+const lerp = (a, b, t) => a + (b - a) * t;
+const find = selector => document.querySelector(selector);
+const scene = find('#scene');
+const ctx = scene.getContext('2d', {alpha:true});
+const toolbar = find('#toolbar');
+const token = new URLSearchParams(location.hash.slice(1)).get('key') || '';
+const asset = path => path + '?key=' + encodeURIComponent(token);
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const items = new Map(), icons = new Map();
+const particles = [], floaters = [];
+let W = 0, H = 0, DPR = 1, mode = 'pool', gravity = 'collapse';
+let bodies = [], blocks = [], cue, hammer, sling, bin, floor, pockets = [];
+let animation = 0, wallLimit, firstBreak = null;
+let noticeTimer, pointer = null, lastClick = null, selected = null;
+let protectedFiles = false, count = 0, busy = false, quitting = false, ready = false;
+let destination = {kind:"none"}, picking = false;
+let playSelection = {mode:'desktop',count:0,limit:28};
+let fileChoices = new Set(), fileCatalog = new Map(), loadingFiles = false, choiceEdited = false;
+let combo = 0, comboTime = 0, shakeTime = 0, redFlash = 0;
+
+async function api(path, body) {
+    const headers = {'X-Playground-Key':token};
+    const options = {headers, cache:'no-store'};
+    if (body !== undefined) {
+        options.method = 'POST';
+        headers['Content-Type'] = 'application/json';
+        options.body = JSON.stringify(body);
+    }
+    const response = await fetch('/api/' + path, options);
+    const data = await response.json();
+    if (!response.ok) throw Error(data.error || '操作未完成');
+    return data;
+}
+
+function notice(message, problem = false) {
+    const label = find('#notice');
+    label.textContent = message;
+    label.classList.toggle('problem', problem);
+    label.classList.add('show');
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => label.classList.remove('show'), 2600);
+}
+
+function fileDestinationLabel() {
+    if (destination.kind === 'folder') return '📁 ' + destination.name;
+    return destination.kind === 'trash' ? '🗑️ 废纸篓' : '○ 仅进球';
+}
+
+function updateDestination(value) {
+    if (value) destination = value;
+    const button = find('#destination');
+    button.textContent = destination.kind === 'folder' ? '📁 去向：' + destination.name
+        : destination.kind === 'trash' ? '🗑️ 去向：废纸篓' : '○ 去向：未设置';
+    button.title = destination.path || '选择进袋后的文件去向';
+    find('#destinationPath').textContent = destination.path || (destination.kind === 'trash'
+        ? '当前使用系统废纸篓' : '当前仅进球，文件留在原处');
+    find('#useTrash').setAttribute('aria-pressed', String(destination.kind === 'trash'));
+    find('#noDestination').setAttribute('aria-pressed', String(destination.kind === 'none'));
+    setControls();
+}
+
+function closeDestinationMenu() {
+    find('#destinationMenu').hidden = true;
+    find('#destination').setAttribute('aria-expanded','false');
+}
+
+function showDestinationMenu(x, y) {
+    if (!ready || picking) return;
+    const panel = find('#destinationMenu');
+    panel.hidden = false;
+    panel.style.left = clamp(x,8,Math.max(8,W-panel.offsetWidth-8)) + 'px';
+    panel.style.top = clamp(y,8,Math.max(8,H-panel.offsetHeight-8)) + 'px';
+    find('#destination').setAttribute('aria-expanded','true');
+    find('#chooseFolder').focus({preventScroll:true});
+}
+
+function destinationHit(x, y) {
+    if (mode === 'pool') {
+        return pockets.some(pocket => {
+            const dx = x-pocket.x, dy = y-pocket.y;
+            if (pocket.middle) return Math.hypot(dx,dy) < POCKET_RADIUS
+                || (Math.abs(dx) < 68 && Math.abs(dy) < 77);
+            return Math.hypot(dx,dy) < POCKET_RADIUS || (Math.abs(dy) < 28
+                && (pocket.x < W/2 ? dx > 36 && dx < 168 : dx < -36 && dx > -168));
+        });
+    }
+    return mode === 'sling' && bin && x >= bin.x && x <= bin.x+bin.w && y >= bin.y-bin.h && y <= bin.y;
+}
+
+async function changeDestination(kind) {
+    if (picking) return;
+    closeDestinationMenu();
+    picking = true;
+    const button = find('#destination');
+    button.disabled = true;
+    try {
+        const result = kind === 'folder' ? await api('choose-destination',{})
+            : await api('destination',{kind});
+        updateDestination(result.destination);
+        if (!result.cancelled) {
+            const protection = protectedFiles && destination.kind !== 'none' ? '。文件保护已开启，当前只进球' : '';
+            notice('进袋去向已切换为 ' + fileDestinationLabel() + protection);
+        }
+    } catch (error) {
+        notice(error.message,true);
+    } finally {
+        picking = false;
+        button.disabled = false;
+    }
+}
+
+function updatePlaySelection(value) {
+    if (value) playSelection = value;
+    find('#playFiles').textContent = playSelection.mode === 'custom' ? '参赛文件 (' + playSelection.count + ')' : '参赛文件';
+}
+
+function updateFileCount() {
+    find('#fileCount').textContent = '已选 ' + fileChoices.size + ' / ' + playSelection.limit;
+}
+
+function fileFeedback(message) {
+    const info = find('#fileFeedback');
+    info.textContent = message;
+    info.hidden = !message;
+}
+
+function showFileRows() {
+    const list = find('#fileList');
+    const fragment = document.createDocumentFragment();
+    const available = [...fileCatalog.values()].sort((a,b) => Number(!!b.sourceFolder)-Number(!!a.sourceFolder));
+    if (!available.length) {
+        const empty = document.createElement('small');
+        empty.textContent = '桌面上没有可选的文件，可以从本机浏览。';
+        fragment.append(empty);
+    }
+    for (const item of available) {
+        const label = document.createElement('label');
+        const checkbox = document.createElement('input');
+        const text = document.createElement('span');
+        const name = document.createElement('span');
+        name.textContent = (item.isDir ? '📁 ' : item.isDummy ? '🎭 ' : '') + item.name;
+        text.title = item.sourceFolder ? item.name + ' · ' + item.sourceFolder : item.name;
+        text.append(name);
+        if (item.sourceFolder) {
+            const source = document.createElement('span');
+            source.className = 'source';
+            source.textContent = item.sourceFolder;
+            text.append(source);
+        }
+        checkbox.type = 'checkbox';
+        checkbox.checked = fileChoices.has(item.id);
+        checkbox.addEventListener('change', () => {
+            choiceEdited = true;
+            if (checkbox.checked && fileChoices.size >= playSelection.limit) {
+                checkbox.checked = false;
+                fileFeedback('最多选 ' + playSelection.limit + ' 个文件。可以先取消一些勾选。');
+                return;
+            }
+            if (checkbox.checked) fileChoices.add(item.id);
+            else fileChoices.delete(item.id);
+            fileFeedback('');
+            updateFileCount();
+        });
+        label.append(checkbox,text);
+        fragment.append(label);
+    }
+    list.replaceChildren(fragment);
+    updateFileCount();
+}
+
+function filePickerBusy(active) {
+    loadingFiles = active;
+    for (const id of ['#applyFiles','#autoFiles','#browseFiles','#clearFiles']) find(id).disabled = active;
+}
+
+async function showPlayFiles() {
+    if (!ready || busy || picking || loadingFiles) return;
+    closeDestinationMenu();
+    find('#fileList').textContent = '正在读取可参赛的文件…';
+    fileFeedback('');
+    filePickerBusy(true);
+    find('#fileDialog').showModal();
+    try {
+        const result = await api('play-files');
+        updatePlaySelection(result.playSelection);
+        fileCatalog = new Map(result.items.map(item => [item.id,item]));
+        fileChoices = new Set(result.activeIds);
+        choiceEdited = false;
+        showFileRows();
+    } catch (error) {
+        find('#fileList').textContent = error.message;
+    } finally {
+        filePickerBusy(false);
+    }
+}
+
+async function browsePlayFiles() {
+    if (loadingFiles) return;
+    filePickerBusy(true);
+    fileFeedback('');
+    try {
+        const result = await api('choose-play-files',{});
+        if (result.cancelled) return;
+        if (result.items.length && !choiceEdited && playSelection.mode === 'desktop') fileChoices.clear();
+        choiceEdited = true;
+        let overLimit = 0;
+        for (const item of result.items) {
+            fileCatalog.set(item.id,item);
+            if (fileChoices.has(item.id)) continue;
+            if (fileChoices.size < playSelection.limit) fileChoices.add(item.id);
+            else overLimit++;
+        }
+        showFileRows();
+        if (overLimit || result.skipped.length) {
+            fileFeedback('有 ' + (overLimit + result.skipped.length) + ' 个文件未勾选。检查文件是否可读，或先减少现有勾选。');
+        }
+    } catch (error) {
+        fileFeedback(error.message);
+    } finally {
+        filePickerBusy(false);
+    }
+}
+
+async function applyPlayFiles(selectionMode) {
+    if (loadingFiles || busy) return;
+    const data = selectionMode === 'custom' ? {mode:selectionMode,ids:[...fileChoices]} : {mode:selectionMode};
+    find('#fileDialog').close();
+    await action(async () => {
+        const result = await api('play-files',data);
+        sync(result.activeItems,result.playSelection);
+        layout(mode);
+        notice(result.activeItems.length ? '已选 ' + result.activeItems.length + ' 个参赛文件' : '当前没有参赛文件');
+    });
+}
+
+function updateCount(value) {
+    if (value !== undefined) count = value;
+    const button = find('#undo');
+    button.textContent = '↩️ 悔球复原 (' + count + ')';
+    button.disabled = busy || !count;
+}
+
+function remember(item) {
+    items.set(item.id, item);
+    if (!icons.has(item.id)) {
+        const image = new Image();
+        image.src = asset(item.iconUrl);
+        icons.set(item.id, image);
+    }
+}
+
+class Synth {
+    start() {
+        try {
+            if (!this.audio) {
+                const Audio = window.AudioContext || window.webkitAudioContext;
+                if (!Audio) return;
+                this.audio = new Audio();
+                this.master = this.audio.createGain();
+                this.master.gain.value = 0.48;
+                const limiter = this.audio.createDynamicsCompressor();
+                this.master.connect(limiter);
+                limiter.connect(this.audio.destination);
+                this.buffer = this.audio.createBuffer(1, Math.ceil(this.audio.sampleRate * 0.30), this.audio.sampleRate);
+                const channel = this.buffer.getChannelData(0);
+                for (let i = 0; i < channel.length; i++) channel[i] = random(-1, 1);
+                this.last = {};
+            }
+            if (this.audio.state !== 'running') this.audio.resume().catch(() => {});
+        } catch (error) {
+            // The physics and controls stay available in a muted WebView.
+        }
+    }
+
+    envelope(input, duration, level, time) {
+        const gain = this.audio.createGain();
+        gain.gain.setValueAtTime(0.0001, time);
+        gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, level), time + 0.003);
+        gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+        input.connect(gain);
+        gain.connect(this.master);
+    }
+
+    tone(type, from, to, duration, level, time) {
+        const oscillator = this.audio.createOscillator();
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(from, time);
+        oscillator.frequency.exponentialRampToValueAtTime(to, time + duration);
+        this.envelope(oscillator, duration, level, time);
+        oscillator.start(time);
+        oscillator.stop(time + duration);
+    }
+
+    noise(from, middle, to, duration, level, time) {
+        const emitter = this.audio.createBufferSource();
+        const filter = this.audio.createBiquadFilter();
+        emitter.buffer = this.buffer;
+        filter.type = 'bandpass';
+        filter.Q.value = 1.45;
+        filter.frequency.setValueAtTime(from, time);
+        filter.frequency.exponentialRampToValueAtTime(middle, time + duration * .44);
+        filter.frequency.exponentialRampToValueAtTime(to, time + duration);
+        emitter.connect(filter);
+        this.envelope(filter, duration, level, time);
+        emitter.start(time);
+        emitter.stop(time + duration);
+    }
+
+    play(kind, speed = 460) {
+        if (!this.audio || this.audio.state !== 'running') return;
+        const time = this.audio.currentTime;
+        if (time - (this.last[kind] ?? -1) < (kind === 'tension' ? .052 : .022)) return;
+        this.last[kind] = time;
+        const volume = clamp(speed / 1150, .055, .9);
+        switch (kind) {
+        case 'hit':
+            this.tone('triangle', 1800, 320, .035, .35 * volume, time);
+            this.noise(2200, 1300, 650, .025, .28 * volume, time);
+            break;
+        case 'wall':
+            this.tone('sine', 160, 55, .070, .32 * volume, time);
+            break;
+        case 'pocket':
+            this.tone('sine', 240, 90, .10, .26, time);
+            this.tone('triangle', 1046.50, 1046.50, .105, .19, time + .082);
+            this.tone('triangle', 1318.51, 1318.51, .13, .18, time + .145);
+            break;
+        case 'undo':
+            this.tone('sine', 220, 660, .18, .30, time);
+            break;
+        case 'tension':
+            this.tone('triangle', random(127, 140), random(90, 104), .055, .14 * volume, time);
+            this.noise(390, 260, 150, .045, .11 * volume, time);
+            break;
+        case 'launch':
+            this.noise(300, 1200, 400, .22, .52, time);
+            break;
+        case 'break':
+            for (let i = 0; i < 3; i++) {
+                const at = time + i * .025;
+                this.tone('square', random(95, 220), random(54, 91), .07, .09 * volume, at);
+                this.noise(random(800, 2300), 670, 230, .07, .42 * volume, at);
+            }
+            break;
+        }
+    }
+}
+const synth = new Synth();
+
+class IconBody {
+    constructor(item, x, y) {
+        this.item = item;
+        this.x = x;
+        this.y = y;
+        this.width = ICON_WIDTH;
+        this.height = ICON_HEIGHT;
+        this.r = ICON_RADIUS;
+        this.inv = 1;
+        this.vx = 0;
+        this.vy = 0;
+        this.angle = 0;
+        this.spin = 0;
+        this.cooldown = 0;
+        this.transition = null;
+        this.pocket = null;
+        this.assist = null;
+        this.held = false;
+        this.flying = false;
+        this.visible = true;
+    }
+}
+
+function ball(kind, x, y, r, mass) {
+    return Object.assign(new IconBody(null, x, y), {kind, r, inv:1 / mass});
+}
+
+function arrange(body, x, y, duration = .45) {
+    body.transition = {fromX:body.x, fromY:body.y, toX:x, toY:y, time:0, duration};
+    body.vx = body.vy = body.spin = body.angle = 0;
+}
+
+function commonGeometry() {
+    wallLimit = Math.min(37, W * .045, H * .06);
+    const p = wallLimit + 5;
+    pockets = [{x:p,y:p}, {x:W-p,y:p}, {x:p,y:H-p}, {x:W-p,y:H-p},
+        {x:W/2,y:p,middle:true}, {x:W/2,y:H-p,middle:true}];
+    floor = H - 36;
+    sling = {x:W * .15, y:floor - clamp(H * .265, 118, 212)};
+    bin = {x:W * .88, y:floor, w:W * .10, h:clamp(H * .12, 51, 94)};
+}
+
+function layout(next = mode, instant = false) {
+    cancelPointer();
+    loaded = null;
+    const old = new Map(bodies.filter(body => body.item && !body.pocket).map(body => [body.item.id, body]));
+    mode = next;
+    firstBreak = null;
+    commonGeometry();
+    blocks = [];
+    bodies = [...items.values()].filter(item => !pendingIds.has(item.id)).map((item, index) => {
+        const rowSize = Math.max(1, Math.floor((W - 65) / 100));
+        const body = old.get(item.id) || new IconBody(
+            item, clamp(60 + index % rowSize * 96, 45, W - 45),
+            clamp(156 + Math.floor(index / rowSize) * 98, 55, H - 52)
+        );
+        body.held = body.flying = false;
+        body.assist = null;
+        body.visible = true;
+        return body;
+    });
+    const launchArrange = (body, x, y) => {
+        if (instant) [body.x, body.y] = [x, y];
+        arrange(body, x, y);
+    };
+    if (mode === 'pool') {
+        bodies.sort((a, b) => Number(b.item.isDummy) - Number(a.item.isDummy));
+        const rows = Math.ceil((Math.sqrt(1 + 8 * bodies.length) - 1) / 2);
+        const spacing = clamp(Math.min((W * .53 - 70) / Math.max(1, (rows - 1) * .866),
+                                       (H - 122) / Math.max(1, rows - 1)), 39, 74);
+        const right = Math.min(W * .68, W - wallLimit - ICON_RADIUS - (rows - 1) * spacing * .866);
+        const middle = H * .51;
+        let index = 0;
+        for (let row = 0; row < rows; row++) {
+            for (let column = 0; column <= row && index < bodies.length; column++, index++) {
+                launchArrange(bodies[index], right + row * spacing * .866, middle + (column - row / 2) * spacing);
+            }
+        }
+        cue = ball('cue', W * .25, middle, CUE_RADIUS, CUE_MASS);
+        hammer = null;
+        firstBreak = bodies[0]?.item.isDummy ? bodies[0] : null;
+    } else if (mode === 'gravity') {
+        cue = hammer = null;
+        const columns = Math.max(1, Math.floor((W - 90) / 101));
+        const spacing = Math.min(110, (W - 116) / Math.max(1, columns - 1));
+        bodies.forEach((body, index) => {
+            const row = Math.floor(index / columns);
+            const column = index % columns;
+            launchArrange(body, W - 64 - column * spacing, clamp(139 + row * 95, 60, H - 55));
+        });
+    } else {
+        cue = null;
+        hammer = ball('hammer', sling.x, sling.y, 28, 4.1);
+        arrange(hammer, sling.x, sling.y, .10);
+        buildTower(launchArrange);
+    }
+    combo = comboTime = 0;
+    animation = .45;
+    setControls();
+}
+
+function makeBlock(x, y, w, h, material, strength, column) {
+    return {x,y,w,h,material,strength,column,vx:0,vy:0,inv:Math.min(1, 1000 / (w * h)),
+        broken:false, angle:0, spin:0};
+}
+
+function buildTower(place) {
+    if (!bodies.length) return;
+    const span = W * .28;
+    const sections = clamp(Math.ceil(bodies.length / 6), 2, 3);
+    const tiers = bodies.length > 12 ? 3 : 2;
+    const cell = span / sections;
+    const tierHeight = Math.min(117, (H - 130) / (tiers + .3));
+    const maxSlots = Math.max(1, Math.floor((cell - 12) / 76));
+    const beam = 14, post = Math.min(17, cell * .12);
+    const seats = [];
+    for (let level = 0; level < tiers; level++) {
+        for (let section = 0; section < sections; section++) {
+            const center = W * .56 + cell * (section + .5);
+            const base = floor - level * tierHeight;
+            const top = base - tierHeight;
+            const support = top + beam + (tierHeight - beam) / 2;
+            const inset = cell * .36;
+            const material = (level + section) % 2 ? 'ice' : 'wood';
+            blocks.push(makeBlock(center - inset, support, post, tierHeight - beam, material, 405, section));
+            blocks.push(makeBlock(center + inset, support, post, tierHeight - beam, material, 405, section));
+            blocks.push(makeBlock(center, top + beam / 2, cell - 3, beam, 'wood', 495, section));
+            for (let slot = 0; slot < maxSlots; slot++) {
+                seats.push({x:center + (slot - (maxSlots - 1) / 2) * 76, y:top - ICON_RADIUS - 1});
+            }
+        }
+    }
+    const targetOrder = [...bodies].sort((a,b) => Number(b.item.isDummy) - Number(a.item.isDummy));
+    targetOrder.forEach((body, index) => {
+        const seat = seats[index % seats.length];
+        const layer = Math.floor(index / seats.length);
+        place(body, seat.x + (layer % 2 ? 16 : 0), Math.max(70, seat.y - layer * 74));
+    });
+}
+
+function resize() {
+    const w = scene.clientWidth, h = scene.clientHeight, dpr = window.devicePixelRatio || 1;
+    if (w === W && h === H && dpr === DPR) return;
+    const changed = w !== W || h !== H;
+    W = w; H = h; DPR = dpr;
+    scene.width = Math.round(W * DPR);
+    scene.height = Math.round(H * DPR);
+    if (changed) layout(mode, true);
+    if (toolbar.style.transform === 'none') {
+        toolbar.style.left = clamp(toolbar.offsetLeft, 6, Math.max(6, W - toolbar.offsetWidth - 6)) + 'px';
+        toolbar.style.top = clamp(toolbar.offsetTop, 6, Math.max(6, H - toolbar.offsetHeight - 6)) + 'px';
+    }
+}
+
+function setControls() {
+    document.querySelectorAll('[data-mode]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+    });
+    const secondary = find('#secondary');
+    secondary.classList.toggle('show', mode !== 'pool');
+    secondary.inert = mode === 'pool';
+    find('#gravityControls').hidden = mode !== 'gravity';
+    find('#slingControls').hidden = mode !== 'sling';
+    find('#collapse').setAttribute('aria-pressed', String(gravity === 'collapse'));
+    find('#space').setAttribute('aria-pressed', String(gravity === 'space'));
+    const warning = find('#fileWarning');
+    warning.hidden = destination.kind === 'none';
+    warning.textContent = protectedFiles ? '🛡️ 进球时保留文件'
+        : destination.kind === 'folder' ? '文件会移到归档文件夹' : '⚠️ 文件会删除';
+    warning.title = protectedFiles ? '关闭文件保护后才会移动文件' : destination.kind === 'folder'
+        ? '进袋后将移入归档文件夹，可悔球复原' : '进袋后将移入系统废纸篓，可悔球复原';
+    find('#tip').textContent = {
+        pool:'白球向后拉得越远，出杆越重 · 点击任意球袋可更改去向',
+        gravity:gravity === 'collapse' ? '抓起图标，甩出去 · 试试猛摇一下' : '随手推动图标 · 双击打开文件',
+        sling:'拉动皮兜发射 · 点击右侧桶可更改去向',
+    }[mode];
+}
+
+function floatInSpace(body) {
+    const direction = random(0, TAU), speed = random(45, 110);
+    body.vx = Math.cos(direction) * speed;
+    body.vy = Math.sin(direction) * speed;
+    body.spin = random(-.4, .4);
+}
+
+function setGravity(next) {
+    if (gravity !== next) {
+        gravity = next;
+        for (const body of bodies) {
+            if (!body.held && next === 'space') floatInSpace(body);
+        }
+    }
+    setControls();
+}
+
+function kickAll() {
+    for (const body of bodies) {
+        if (body.held || body.pocket) continue;
+        body.transition = null;
+        body.vx += random(-550, 550);
+        body.vy -= random(310, 830);
+        body.spin += random(-4, 4);
+    }
+    shakeTime = .18;
+    synth.play('wall', 850);
+}
+
+const pendingIds = new Set();
+
+function inPlay(body) {
+    return body && body.visible && !body.pocket && !body.transition;
+}
+
+function solveCircles(a, b) {
+    if (!inPlay(a) || !inPlay(b) || a.assist || b.assist) return;
+    const ai = a.held ? 0 : a.inv, bi = b.held ? 0 : b.inv;
+    const inverse = ai + bi;
+    if (!inverse) return;
+    const dx = b.x - a.x, dy = b.y - a.y, sum = a.r + b.r;
+    const square = dx * dx + dy * dy;
+    if (square >= sum * sum) return;
+    const d = Math.sqrt(square);
+    const nx = d > .001 ? dx / d : 1, ny = d > .001 ? dy / d : 0;
+    const adjustment = Math.max(0, sum - d - .05) * .75 / inverse;
+    a.x -= nx * adjustment * ai; a.y -= ny * adjustment * ai;
+    b.x += nx * adjustment * bi; b.y += ny * adjustment * bi;
+    const vx = b.vx - a.vx, vy = b.vy - a.vy;
+    const normal = vx * nx + vy * ny;
+    if (normal >= 0) return;
+    const elastic = mode === 'pool' ? POOL_RESTITUTION : mode === 'gravity' && gravity === 'space' ? 1 : .32;
+    const impulse = -(1 + elastic) * normal / inverse;
+    a.vx -= impulse * nx * ai; a.vy -= impulse * ny * ai;
+    b.vx += impulse * nx * bi; b.vy += impulse * ny * bi;
+    if (mode !== 'pool' && !(mode === 'gravity' && gravity === 'space')) {
+        const tangent = clamp((vx * -ny + vy * nx) * .11, -55, 55);
+        a.vx -= ny * tangent * ai; a.vy += nx * tangent * ai;
+        b.vx += ny * tangent * bi; b.vy -= nx * tangent * bi;
+        if (normal < -95) {
+            if (ai) a.spin = clamp(a.spin + tangent / 15 - nx * .8, -7, 7);
+            if (bi) b.spin = clamp(b.spin + tangent / 15 + nx * .8, -7, 7);
+        }
+    }
+    if (normal < -83) synth.play('hit', -normal);
+    const brokeRack = (a === cue && b === firstBreak) || (b === cue && a === firstBreak);
+    if (brokeRack && normal < -380) {
+        firstBreak.assist = {target: pockets[firstBreak.y < H * .5 ? 0 : 2], time:0,
+            startX:firstBreak.x, startY:firstBreak.y};
+        firstBreak = null;
+    }
+}
+
+function solveWall(body) {
+    if (!inPlay(body) || body.held || body.assist) return;
+    const pool = mode === 'pool';
+    const space = mode === 'gravity' && gravity === 'space';
+    const inset = pool ? wallLimit : 2;
+    const bottom = pool ? H - inset : mode === 'sling' ? floor : H;
+    const rebound = pool ? POOL_RESTITUTION : space ? 1 : .35;
+    let impact = 0;
+    if (body.x < inset + body.r) {
+        body.x = inset + body.r;
+        if (body.vx < 0) { impact = -body.vx; body.vx *= -rebound; }
+    } else if (body.x > W - inset - body.r) {
+        body.x = W - inset - body.r;
+        if (body.vx > 0) { impact = body.vx; body.vx *= -rebound; }
+    }
+    if (body.y < inset + body.r) {
+        body.y = inset + body.r;
+        if (body.vy < 0) { impact = Math.max(impact, -body.vy); body.vy *= -rebound; }
+    } else if (body.y > bottom - body.r) {
+        body.y = bottom - body.r;
+        if (body.vy > 0) {
+            impact = Math.max(impact, body.vy);
+            body.vy *= -rebound;
+            if (!pool && !space) {
+                body.vx *= Math.pow(.19, FIXED_DT / ITERATIONS);
+                if (impact > 100) body.spin = clamp(body.spin + body.vx * .012, -6, 6);
+            }
+        }
+    }
+    if (impact > 88) synth.play('wall', impact);
+}
+
+function splinters(block) {
+    block.broken = true;
+    combo = comboTime > 0 ? combo + 1 : 1;
+    comboTime = 1.35;
+    shakeTime = .26;
+    explode(block.x, block.y, 13, block.material === 'ice'
+        ? ['#aee9fc','#d6fbff','#7ac3da'] : ['#815135','#ba895b','#ffd194'], true);
+}
+
+function solveCircleBlock(body, block) {
+    if (!inPlay(body) || body.held || block.broken) return;
+    const left = block.x - block.w / 2, right = block.x + block.w / 2;
+    const top = block.y - block.h / 2, bottom = block.y + block.h / 2;
+    let dx = body.x - clamp(body.x, left, right);
+    let dy = body.y - clamp(body.y, top, bottom);
+    let d = Math.hypot(dx, dy);
+    if (d >= body.r) return;
+    if (d < .001) {
+        const sides = [body.x - left, right - body.x, body.y - top, bottom - body.y];
+        const smallest = Math.min(...sides), side = sides.indexOf(smallest);
+        dx = side === 0 ? -1 : side === 1 ? 1 : 0;
+        dy = side === 2 ? -1 : side === 3 ? 1 : 0;
+        d = -smallest;
+    } else {
+        dx /= d; dy /= d;
+    }
+    const total = body.inv + block.inv;
+    const speed = (body.vx - block.vx) * dx + (body.vy - block.vy) * dy;
+    const impact = Math.max(0, -speed * 1.27 / total);
+    const cutoff = block.material === 'ice' ? block.strength * .72 : block.strength;
+    if (impact > cutoff) {
+        const attenuation = block.material === 'ice' ? .89 : .77;
+        body.vx *= attenuation; body.vy *= attenuation;
+        splinters(block);
+        synth.play('break', impact);
+        return;
+    }
+    const correction = (body.r - d) * .72 / total;
+    body.x += dx * correction * body.inv; body.y += dy * correction * body.inv;
+    block.x -= dx * correction * block.inv; block.y -= dy * correction * block.inv;
+    if (impact === 0) return;
+    body.vx += impact * dx * body.inv; body.vy += impact * dy * body.inv;
+    block.vx -= impact * dx * block.inv; block.vy -= impact * dy * block.inv;
+    if (Math.abs(dy) > .8) {
+        body.vx += clamp(block.vx - body.vx, -impact * .12, impact * .12) * body.inv;
+    }
+    if (impact > 80) {
+        body.spin = clamp(body.spin + dx * impact * .009, -8, 8);
+        synth.play('wall', impact);
+    }
+}
+
+function solveBlocks(a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const overlapX = (a.w + b.w) / 2 - Math.abs(dx), overlapY = (a.h + b.h) / 2 - Math.abs(dy);
+    if (a.broken || b.broken || overlapX <= 0 || overlapY <= 0) return;
+    const xAxis = overlapX < overlapY;
+    const position = xAxis ? 'x' : 'y';
+    const velocity = xAxis ? 'vx' : 'vy';
+    const sign = (xAxis ? dx : dy) >= 0 ? 1 : -1;
+    const total = a.inv + b.inv;
+    const correction = (xAxis ? overlapX : overlapY) * .74 * sign / total;
+    a[position] -= correction * a.inv; b[position] += correction * b.inv;
+    const relative = (b[velocity] - a[velocity]) * sign;
+    if (relative >= 0) return;
+    const impulse = -relative * 1.10 / total;
+    a[velocity] -= impulse * sign * a.inv; b[velocity] += impulse * sign * b.inv;
+    if (!xAxis) {
+        const slide = clamp((b.vx - a.vx) * .30, -impulse * .5, impulse * .5);
+        a.vx += slide * a.inv; b.vx -= slide * b.inv;
+    }
+    if (impulse > 540) {
+        splinters(a.inv > b.inv ? a : b);
+        synth.play('break', impulse);
+    }
+}
+
+function explode(x, y, count, palette, wood = false) {
+    if (motion.matches) count = Math.ceil(count / 2);
+    for (let i = 0; i < count; i++) {
+        const angle = i * TAU / count + random(-.2, .2), speed = random(60, 360);
+        particles.push({x, y, vx:Math.cos(angle) * speed, vy:Math.sin(angle) * speed - 44,
+            life:random(.36,.76), size:random(2, 5), color:palette[i % palette.length], wood, angle});
+    }
+}
+
+function floatText(text, x, y, color) {
+    floaters.push({text,x:clamp(x, 140, W - 140), y:clamp(y, 110, H - 69), color, life:1.32});
+}
+
+function shield(body, target) {
+    body.pocket = null;
+    body.assist = null;
+    body.cooldown = 1.0;
+    body.visible = true;
+    const direction = mode === 'sling' ? -1 : target.x < W / 2 ? 1 : -1;
+    body.x = clamp(target.x + direction * 72, 48, W - 48);
+    body.y = clamp(target.y + (mode === 'sling' || target.y > H / 2 ? -75 : 75), 65, H - 75);
+    body.vx = direction * 410; body.vy = mode === 'sling' || target.y > H / 2 ? -565 : 325;
+    body.shield = .42;
+    explode(body.x, body.y, 12, ['#ffe295','#ffae3b','#ffeda6'], false);
+    synth.play('wall', 820);
+}
+
+function beginPocket(body, target) {
+    if (body.cooldown > 0 || body.pocket || body.held) return;
+    body.assist = null;
+    body.pocket = {target, x:body.x, y:body.y, time:0, done:false};
+    if (body === cue) {
+        redFlash = .29;
+        synth.play('wall', 680);
+        return;
+    }
+    if (!body.item) {
+        body.pocket = null;
+        return;
+    }
+    const key = body.item.id;
+    pendingIds.add(key);
+    api('pocket', {id:key, protectFiles:protectedFiles, destination}).then(result => {
+        pendingIds.delete(key);
+        updateCount(result.undoCount);
+        if (!result.unchanged && !result.protected) {
+            items.delete(key);
+            updatePlaySelection({...playSelection,count:items.size});
+        }
+        if (body.pocket) body.pocket.done = true;
+        explode(target.x, target.y, 18, ['#89efd0','#ffce67','#fc94a8','#92c1ff','#dba6ff']);
+        const name = abbreviated(body.item.name, 19);
+        const resultText = result.unchanged || result.protected
+            ? (result.protected ? '🛡️ ' : '● ') + name + ' 已进袋 · 文件保留'
+            : result.archived ? '📁 ' + name + ' → ' + abbreviated(result.destination.name, 13)
+            : '🗑️ ' + name + ' 已进废纸篓！';
+        floatText(resultText, target.x, target.y, '#e9fff5');
+        synth.play('pocket');
+    }).catch(error => {
+        pendingIds.delete(key);
+        if (bodies.includes(body)) shield(body, target);
+        else layout(mode);
+        notice(error.message, true);
+    });
+}
+
+function poolPocket(body, dt) {
+    if (!inPlay(body) || body.held || body.cooldown > 0) return;
+    if (body.assist) {
+        const assist = body.assist;
+        assist.time += dt;
+        const t = clamp(assist.time / .63, 0, 1);
+        const amount = t * (.65 + .35 * t);
+        body.x = lerp(assist.startX, assist.target.x, amount) + Math.sin(Math.PI * t) * 70;
+        body.y = lerp(assist.startY, assist.target.y, amount);
+        if (t >= .92) beginPocket(body, assist.target);
+        return;
+    }
+    for (const pocket of pockets) {
+        const dx = pocket.x - body.x, dy = pocket.y - body.y, distance = Math.hypot(dx, dy);
+        if (distance < POCKET_RADIUS * .83) {
+            beginPocket(body, pocket);
+            return;
+        }
+        if (distance < POCKET_PULL && dt) {
+            const pull = (1 - distance / POCKET_PULL) * 2900 * dt / Math.max(1, distance);
+            body.vx += dx * pull; body.vy += dy * pull;
+        }
+    }
+}
+
+function advanceBody(body, dt) {
+    if (body.shield > 0) body.shield -= dt;
+    body.cooldown = Math.max(0, body.cooldown - dt);
+    if (body.pocket) {
+        body.pocket.time += dt;
+        if (body === cue && body.pocket.time >= .32) {
+            body.pocket = null;
+            body.x = W * .25; body.y = H * .51; body.vx = body.vy = 0; body.cooldown = .4;
+        }
+        return;
+    }
+    if (body.held) return;
+    if (body.transition) {
+        const t = body.transition;
+        t.time += dt;
+        const value = Math.min(1, t.time / t.duration);
+        const ease = value === 1 ? 1 : 1 + 1.55 * (value - 1) ** 3 + .55 * (value - 1) ** 2;
+        body.x = lerp(t.fromX,t.toX,ease);
+        body.y = lerp(t.fromY,t.toY,ease);
+        if (value === 1) {
+            body.transition = null;
+            if (mode === 'gravity' && gravity === 'space') floatInSpace(body);
+        }
+        return;
+    }
+    if (body === hammer && !body.flying) return;
+    if (mode === 'pool') {
+        poolPocket(body, dt);
+        if (body.pocket || body.assist) return;
+        body.vx *= POOL_DRAG; body.vy *= POOL_DRAG;
+        if (Math.hypot(body.vx, body.vy) < 2.7) body.vx = body.vy = 0;
+    } else if (mode === 'sling' || gravity === 'collapse') {
+        body.vy += (mode === 'sling' ? SLING_GRAVITY : FALL_GRAVITY) * dt;
+        body.spin *= Math.pow(.34, dt);
+        body.angle += body.spin * dt;
+    } else {
+        body.angle += body.spin * dt;
+    }
+    body.x += body.vx * dt;
+    body.y += body.vy * dt;
+    if (mode === 'pool') poolPocket(body, 0);
+}
+
+function step(dt) {
+    animation = Math.max(0, animation - dt);
+    comboTime = Math.max(0, comboTime - dt);
+    shakeTime = Math.max(0, shakeTime - dt);
+    redFlash = Math.max(0, redFlash - dt);
+    const moving = [...bodies];
+    if (cue) moving.push(cue);
+    if (hammer) moving.push(hammer);
+    for (const body of moving) advanceBody(body, dt);
+    if (mode === 'sling' && animation <= 0) {
+        for (const block of blocks) {
+            if (block.broken) continue;
+            block.vy += SLING_GRAVITY * dt;
+            block.x += block.vx * dt; block.y += block.vy * dt;
+        }
+    }
+    if (animation <= 0) {
+        for (let i = 0; i < ITERATIONS; i++) {
+            for (let a = 0; a < moving.length; a++) {
+                const body = moving[a];
+                if (body === hammer && !body.flying && !body.held) continue;
+                for (let b = a + 1; b < moving.length; b++) {
+                    if (moving[b] !== hammer || hammer.flying || hammer.held) solveCircles(body, moving[b]);
+                }
+                solveWall(body);
+                if (mode === 'sling') for (const block of blocks) solveCircleBlock(body, block);
+            }
+            if (mode === 'sling') {
+                for (let a = 0; a < blocks.length; a++) {
+                    const block = blocks[a];
+                    if (block.broken) continue;
+                    for (let b = a + 1; b < blocks.length; b++) solveBlocks(block, blocks[b]);
+                    if (block.y + block.h / 2 >= floor) {
+                        block.y = floor - block.h / 2;
+                        block.vy = Math.min(0, block.vy * -.12);
+                        block.vx *= .78;
+                    }
+                    if (block.x - block.w / 2 < 0 || block.x + block.w / 2 > W) {
+                        block.x = clamp(block.x, block.w / 2, W - block.w / 2);
+                        block.vx *= -.25;
+                    }
+                }
+            }
+        }
+    }
+    if (mode === 'sling') {
+        if (hammer?.flying) {
+            hammer.flightAge += dt;
+            if (hammer.flightAge > 3 || (hammer.flightAge > .65 && Math.hypot(hammer.vx, hammer.vy) < 22)) {
+                hammer = ball('hammer', sling.x, sling.y, 28, 4.1);
+            }
+        }
+        for (const body of bodies) {
+            if (inPlay(body) && !body.held && body.x > bin.x + 5 && body.x < bin.x + bin.w - 3
+                    && body.y > bin.y - bin.h + 6) {
+                beginPocket(body, {x:bin.x + bin.w * .5, y:bin.y - bin.h * .56});
+            }
+        }
+    }
+    bodies = bodies.filter(body => !body.pocket || !body.pocket.done || body.pocket.time < .24);
+    for (const particle of particles) {
+        particle.x += particle.vx * dt; particle.y += particle.vy * dt;
+        particle.vy += (particle.wood ? 650 : 285) * dt;
+        particle.angle += dt * 4; particle.life -= dt;
+    }
+    for (let i = particles.length - 1; i >= 0; i--) if (particles[i].life <= 0) particles.splice(i, 1);
+    for (const label of floaters) { label.y -= dt * 39; label.life -= dt; }
+    for (let i = floaters.length - 1; i >= 0; i--) if (floaters[i].life <= 0) floaters.splice(i, 1);
+}
+
+function rounded(x,y,w,h,r) {
+    const radius = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w,y,x + w,y + h,radius);
+    ctx.arcTo(x + w,y + h,x,y + h,radius);
+    ctx.arcTo(x,y + h,x,y,radius);
+    ctx.arcTo(x,y,x + w,y,radius);
+    ctx.closePath();
+}
+
+function circle(x, y, r) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+}
+
+function line(x, y, x2, y2) {
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    ctx.lineTo(x2,y2);
+}
+
+function abbreviated(name, limit) {
+    const chars = [...name];
+    if (chars.length <= limit) return name;
+    const tail = Math.min(Math.max(name.length - name.lastIndexOf('.'), 4), Math.floor(limit * .55));
+    return chars.slice(0, limit - tail - 1).join('') + '…' + chars.slice(-tail).join('');
+}
+
+function fittedName(name, width) {
+    if (ctx.measureText(name).width <= width) return name;
+    for (let limit = Math.min([...name].length - 1, 24); limit >= 5; limit--) {
+        const text = abbreviated(name, limit);
+        if (ctx.measureText(text).width <= width) return text;
+    }
+    return abbreviated(name, 5);
+}
+
+function drawIcon(body, x, y, scale) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.rotate(body.angle);
+    ctx.shadowColor = '#0008';
+    ctx.shadowOffsetY = 4;
+    ctx.shadowBlur = 9;
+    const image = icons.get(body.item.id);
+    if (image?.complete && image.naturalWidth) {
+        ctx.drawImage(image, -ICON_SIZE / 2, -37, ICON_SIZE, ICON_SIZE);
+    } else {
+        rounded(-20, -32, 40, 51, 8);
+        ctx.fillStyle = body.item.isDir ? '#68bffa' : '#e4ebf4';
+        ctx.fill();
+    }
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.font = '600 12px -apple-system, "Segoe UI", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const label = fittedName(body.item.name, body.width + 5);
+    const width = ctx.measureText(label).width + 13;
+    rounded(-width / 2, 22, width, 19, 7);
+    ctx.fillStyle = selected === body || body.held ? '#0A84FF' : '#101519c9';
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.fillText(label, 0, 32);
+    if (body.shield > 0) {
+        ctx.globalAlpha = Math.min(1, body.shield * 3);
+        circle(0, -2, 43 + (1 - body.shield / .42) * 17);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#ffdc72';
+        ctx.stroke();
+    }
+    ctx.restore();
+}
+
+function drawBall(body, x, y, scale) {
+    const radius = body.r * scale;
+    const gradient = ctx.createRadialGradient(x - radius * .31, y - radius * .37, 1, x, y, radius);
+    const white = body === cue;
+    gradient.addColorStop(0, white ? '#ffffff' : '#ecf2f8');
+    gradient.addColorStop(.36, white ? '#f8fcff' : '#9aaab9');
+    gradient.addColorStop(.76, white ? '#dce5ee' : '#485867');
+    gradient.addColorStop(1, white ? '#9daebc' : '#202a34');
+    ctx.save();
+    ctx.shadowColor = '#0008'; ctx.shadowOffsetY = 6; ctx.shadowBlur = 12;
+    circle(x,y,radius);
+    ctx.fillStyle = gradient; ctx.fill();
+    ctx.restore();
+    if (!white) {
+        ctx.save();
+        ctx.fillStyle = '#e7edf4';
+        ctx.font = '800 13px -apple-system, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('锤',x,y + 3);
+        ctx.restore();
+    }
+}
+
+function drawBody(body) {
+    if (!body || !body.visible) return;
+    let x = body.x, y = body.y, scale = 1;
+    if (body.pocket) {
+        const pocket = body.pocket;
+        const t = clamp(pocket.time / .24, 0, 1);
+        x = lerp(pocket.x, pocket.target.x, t);
+        y = lerp(pocket.y, pocket.target.y, t);
+        scale = 1 - t * .98;
+        if (t === 1) return;
+    }
+    if (body.item) drawIcon(body,x,y,scale);
+    else drawBall(body,x,y,scale);
+}
+
+function drawPool() {
+    ctx.save();
+    const p = wallLimit;
+    rounded(p,p,W-2*p,H-2*p,19);
+    ctx.fillStyle = '#02251f40'; ctx.fill();
+    ctx.lineWidth = 13;
+    ctx.strokeStyle = '#0d2b25b0'; ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#93c9a974'; ctx.stroke();
+    for (let i = 1; i < 8; i++) {
+        if (i === 4) continue;
+        for (const y of [p, H - p]) {
+            const x = W * i / 8;
+            ctx.fillStyle = '#d3e2c67c';
+            ctx.save(); ctx.translate(x,y); ctx.rotate(Math.PI / 4); ctx.fillRect(-2,-2,4,4); ctx.restore();
+        }
+    }
+    for (const pocket of pockets) {
+        const right = pocket.x > W / 2, bottom = pocket.y > H / 2;
+        const radius = POCKET_RADIUS;
+        const well = ctx.createRadialGradient(pocket.x,pocket.y,4,pocket.x,pocket.y,radius);
+        well.addColorStop(0,'#05070a'); well.addColorStop(.73,'#0a1016');
+        well.addColorStop(.87,'#263631'); well.addColorStop(1,'#75ac83');
+        const startAngle = pocket.middle ? 0 : -Math.PI/6;
+        const endAngle = pocket.middle ? Math.PI : Math.PI*2/3;
+        ctx.save();
+        ctx.translate(pocket.x,pocket.y);
+        ctx.scale(right ? -1 : 1,bottom ? -1 : 1);
+        ctx.beginPath();
+        ctx.arc(0,0,radius,startAngle,endAngle);
+        ctx.arc(0,0,radius - 6,endAngle,startAngle,true);
+        ctx.closePath();
+        ctx.shadowColor = '#61d797ad'; ctx.shadowBlur = 12;
+        ctx.fillStyle = destination.kind === 'folder' ? '#7cd9ee' : '#7fbd90'; ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.beginPath();
+        ctx.arc(0,0,radius - 4,startAngle,endAngle);
+        ctx.closePath();
+        ctx.restore();
+        ctx.fillStyle = well; ctx.fill();
+        ctx.font = '650 12px -apple-system, sans-serif';
+        ctx.textAlign = pocket.middle ? 'center' : right ? 'right' : 'left';
+        const labelX = pocket.middle ? pocket.x : pocket.x + (right ? -49 : 49);
+        const labelY = pocket.y + (pocket.middle ? (bottom ? -66 : 71) : (bottom ? -12 : 20));
+        const text = abbreviated(fileDestinationLabel(), 18);
+        const labelWidth = ctx.measureText(text).width;
+        const labelLeft = pocket.middle ? labelX-labelWidth/2 : right ? labelX-labelWidth : labelX;
+        if (destination.kind === 'folder') {
+            rounded(labelLeft-6,labelY-14,labelWidth+12,20,7);
+            ctx.fillStyle = '#123e53e8';
+            ctx.fill();
+        }
+        ctx.fillStyle = destination.kind === 'folder' ? '#d5f8ff' : '#d8e9df';
+        ctx.fillText(text,labelX,labelY);
+    }
+    ctx.restore();
+}
+
+function strokeAim(x,y,x2,y2, color = '#ffffffcf') {
+    ctx.save(); ctx.setLineDash([5,7]); ctx.strokeStyle = color; ctx.lineWidth = 1.6;
+    line(x,y,x2,y2); ctx.stroke(); ctx.restore();
+}
+
+function drawCue() {
+    if (!cue || cue.pocket || pointer?.type !== 'cue') return;
+    const dx = pointer.fromX - pointer.x, dy = pointer.fromY - pointer.y, distance = Math.hypot(dx,dy);
+    if (distance < .1) return;
+    const nx = dx / distance, ny = dy / distance;
+    const power = Math.min(1,distance / POOL_PULL);
+    let range = 650, first = null;
+    for (const body of bodies) {
+        if (!inPlay(body)) continue;
+        const rx = body.x - cue.x, ry = body.y - cue.y;
+        const dot = rx * nx + ry * ny, cross = rx * ny - ry * nx;
+        const radius = cue.r + body.r;
+        if (dot <= 0 || Math.abs(cross) > radius) continue;
+        const hit = dot - Math.sqrt(radius * radius - cross * cross);
+        if (hit > 0 && hit < range) { range = hit; first = body; }
+    }
+    strokeAim(cue.x + nx * cue.r, cue.y + ny * cue.r, cue.x + nx * range, cue.y + ny * range);
+    if (first) {
+        const angle = Math.atan2(first.y - (cue.y + ny * range), first.x - (cue.x + nx * range));
+        strokeAim(first.x,first.y,first.x + Math.cos(angle) * 108,first.y + Math.sin(angle) * 108, '#a3ffcfde');
+    }
+    ctx.save();
+    ctx.translate(cue.x,cue.y); ctx.rotate(Math.atan2(ny,nx));
+    const offset = cue.r + 6 + power * 48;
+    const grain = ctx.createLinearGradient(0,-5,0,6);
+    grain.addColorStop(0,'#462118'); grain.addColorStop(.4,'#e7bc80'); grain.addColorStop(1,'#6d3f26');
+    ctx.fillStyle = grain;
+    ctx.beginPath(); ctx.moveTo(-offset,-2); ctx.lineTo(-offset-218,-6);
+    ctx.lineTo(-offset-218,6); ctx.lineTo(-offset,2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#78aeb8'; ctx.fillRect(-offset-5,-2,5,4);
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(cue.x,cue.y,cue.r+10,-Math.PI/2,-Math.PI/2 + TAU * power);
+    ctx.strokeStyle = 'hsl(' + (122 - power * 115) + ' 83% 62%)';
+    ctx.lineWidth = 3; ctx.stroke();
+}
+
+function drawBlock(block) {
+    if (block.broken) return;
+    const x = block.x - block.w / 2, y = block.y - block.h / 2;
+    const ice = block.material === 'ice';
+    const finish = ctx.createLinearGradient(x,y,x+block.w,y+block.h);
+    finish.addColorStop(0,ice ? '#d7f7ff' : '#e1a269');
+    finish.addColorStop(.49,ice ? '#89cadc' : '#aa704a');
+    finish.addColorStop(1,ice ? '#468ca8' : '#734429');
+    rounded(x,y,block.w,block.h,3);
+    ctx.fillStyle = finish; ctx.fill();
+    ctx.lineWidth = 1; ctx.strokeStyle = ice ? '#dcfcffc4' : '#ffdfaa65'; ctx.stroke();
+    ctx.strokeStyle = ice ? '#ecfeff89' : '#633d285c';
+    const vertical = block.h > block.w;
+    for (let i=1;i<=3;i++) {
+        const t = i / 4;
+        if (vertical) line(x + block.w*t,y+5,x + block.w*t + (i - 2)*2,y+block.h-4);
+        else line(x+5,y + block.h*t,x+block.w-4,y + block.h*t + (i - 2));
+        ctx.stroke();
+    }
+}
+
+function drawBin() {
+    const {x,y,w,h} = bin;
+    const finish = ctx.createLinearGradient(x,y-h,x+w,y);
+    const archiving = destination.kind !== 'trash';
+    finish.addColorStop(0,archiving ? '#80d9ef' : '#f57b66');
+    finish.addColorStop(.55,archiving ? '#387d96' : '#a73439');
+    finish.addColorStop(1,archiving ? '#1f445d' : '#6b202d');
+    ctx.fillStyle = finish;
+    ctx.beginPath();
+    ctx.moveTo(x,y-h+9); ctx.lineTo(x+w,y-h+9); ctx.lineTo(x+w*.87,y-4);
+    ctx.quadraticCurveTo(x+w*.53,y+5,x+w*.15,y-4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = archiving ? '#9be2f3' : '#f58772'; rounded(x-2,y-h,w+4,14,6); ctx.fill();
+    ctx.fillStyle = '#29141d'; rounded(x+5,y-h+3,w-10,8,4); ctx.fill();
+    ctx.fillStyle = '#fff0e7'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '650 ' + clamp(w / 9, 9, 13) + 'px -apple-system, sans-serif';
+    ctx.fillText(destination.kind === 'folder' ? abbreviated(destination.name, 9) : destination.kind === 'none' ? '仅进球' : '废稿粉碎桶',x+w*.5,y-h*.45,w-14);
+}
+
+function drawSlingshot() {
+    ctx.save();
+    const land = ctx.createLinearGradient(0,floor,0,H);
+    land.addColorStop(0,'#241a20a0'); land.addColorStop(1,'#1a162b80');
+    ctx.fillStyle = land; ctx.fillRect(0,floor,W,H-floor);
+    ctx.strokeStyle = '#d8aa8188'; ctx.lineWidth = 1; line(0,floor,W,floor); ctx.stroke();
+    for (const block of blocks) drawBlock(block);
+    drawBin();
+    const {x,y} = sling;
+    ctx.strokeStyle = '#36211d'; ctx.lineWidth = 24; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(x - 7,floor - 10); ctx.lineTo(x,y+56);
+    ctx.quadraticCurveTo(x - 45,y+32,x-32,y-13);
+    ctx.moveTo(x,y+56); ctx.quadraticCurveTo(x+37,y+29,x+31,y-18);
+    ctx.stroke();
+    ctx.strokeStyle = '#b77950'; ctx.lineWidth = 16; ctx.stroke();
+    ctx.translate(-2,-2); ctx.strokeStyle = '#edb887'; ctx.lineWidth = 3; ctx.stroke(); ctx.translate(2,2);
+    const held = pointer?.type === 'sling' ? pointer.body : null;
+    const pouch = held || sling;
+    const start = [x-32,y-13,x+31,y-18];
+    ctx.strokeStyle = '#702d38'; ctx.lineWidth = 8;
+    for (let i=0;i<4;i+=2) {
+        ctx.beginPath(); ctx.moveTo(start[i],start[i+1]);
+        ctx.quadraticCurveTo(lerp(start[i],pouch.x,.52),lerp(start[i+1],pouch.y,.52)+6,pouch.x,pouch.y+9);
+        ctx.stroke();
+        ctx.strokeStyle = '#8b3d45';
+    }
+    ctx.fillStyle = '#482928'; rounded(pouch.x-19,pouch.y+4,38,14,6); ctx.fill();
+    if (held) {
+        const shot = slingVelocity(held);
+        for (let i = 1; i <= 16; i++) {
+            const t = i * .031;
+            circle(held.x + shot.vx*t, held.y + shot.vy*t + .5 * SLING_GRAVITY * t*t, lerp(4.6,1.55,i/16));
+            ctx.fillStyle = 'rgba(255,255,255,' + lerp(.89,.22,i/16) + ')'; ctx.fill();
+        }
+    }
+    ctx.restore();
+}
+
+function render() {
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    ctx.clearRect(0,0,W,H);
+    ctx.save();
+    if (shakeTime > 0 && !motion.matches) {
+        const extent = 6 * Math.min(1,shakeTime / .16);
+        ctx.translate(random(-extent,extent),random(-extent,extent));
+    }
+    if (mode === 'pool') drawPool();
+    if (mode === 'sling') drawSlingshot();
+    for (const item of bodies) if (!item.held) drawBody(item);
+    drawBody(cue);
+    drawBody(hammer);
+    for (const item of bodies) if (item.held) drawBody(item);
+    if (mode === 'pool') drawCue();
+    for (const particle of particles) {
+        ctx.save(); ctx.translate(particle.x,particle.y); ctx.rotate(particle.angle);
+        ctx.globalAlpha = Math.min(1,particle.life * 4); ctx.fillStyle = particle.color;
+        ctx.fillRect(-particle.size/2,-particle.size/2,particle.size*(particle.wood?2:1),particle.size);
+        ctx.restore();
+    }
+    ctx.textAlign = 'center';
+    for (const label of floaters) {
+        ctx.save(); ctx.globalAlpha = Math.min(1,label.life*3);
+        ctx.font = '700 16px -apple-system, "Segoe UI", sans-serif';
+        ctx.shadowColor = '#000'; ctx.shadowBlur = 8; ctx.fillStyle = label.color;
+        ctx.fillText(label.text,label.x,label.y); ctx.restore();
+    }
+    if (comboTime > 0) {
+        ctx.save(); ctx.globalAlpha = Math.min(1,comboTime * 4);
+        ctx.font = 'italic 900 29px -apple-system, "Segoe UI", sans-serif';
+        ctx.lineWidth = 5; ctx.strokeStyle = '#592b24'; ctx.fillStyle = '#ffda82';
+        ctx.strokeText('SMASH! COMBO x' + combo,W*.56,145);
+        ctx.fillText('SMASH! COMBO x' + combo,W*.56,145); ctx.restore();
+    }
+    if (redFlash > 0) {
+        ctx.fillStyle = 'rgba(252,70,64,' + (redFlash * .47) + ')';
+        ctx.fillRect(0,0,W,H);
+    }
+    ctx.restore();
+}
+
+let previous = 0, accumulator = 0;
+function frame(time) {
+    resize();
+    if (!previous) previous = time;
+    const paused = picking || find('#fileDialog').open || !find('#destinationMenu').hidden;
+    accumulator = paused ? 0 : accumulator + Math.min(.12, (time - previous) / 1000);
+    previous = time;
+    while (accumulator >= FIXED_DT) {
+        step(FIXED_DT);
+        accumulator -= FIXED_DT;
+    }
+    render();
+    if (!quitting) requestAnimationFrame(frame);
+}
+
+function pointerPosition(event) {
+    return {x:event.clientX, y:event.clientY};
+}
+
+function hitIcon(x, y) {
+    for (let i = bodies.length - 1; i >= 0; i--) {
+        const body = bodies[i];
+        if (!body.pocket && Math.abs(x - body.x) <= body.width / 2
+                && y >= body.y - 38 && y <= body.y + body.height - 50) return body;
+    }
+    return null;
+}
+
+function cancelPointer() {
+    if (!pointer) return;
+    const {body, id, type} = pointer;
+    pointer = null;
+    if (hammer) hammer.visible = true;
+    if (body) {
+        body.held = false;
+        body.vx = body.vy = 0;
+        if (type === 'sling' && body === hammer && sling) {
+            body.x = sling.x; body.y = sling.y;
+        }
+    }
+    if (scene.hasPointerCapture(id)) scene.releasePointerCapture(id);
+}
+
+function slingVelocity(body) {
+    return {vx:(sling.x - body.x) * 13.35,vy:(sling.y - body.y) * 13.35};
+}
+
+scene.addEventListener('pointerdown', event => {
+    if (!ready || pointer || event.button !== 0) return;
+    const {x,y} = pointerPosition(event);
+    const item = hitIcon(x,y);
+    if (destinationHit(x,y) && (mode === 'pool' || !item)) {
+        showDestinationMenu(x+8,y+10);
+        return;
+    }
+    selected = item;
+    const common = {id:event.pointerId,x,y,fromX:x,fromY:y};
+    if (mode === 'sling' && loaded && Math.hypot(x-sling.x,y-sling.y) < 65) {
+        pointer = {...common,type:'sling',body:loaded,pull:0};
+        loaded = null;
+    } else if (mode === 'pool' && cue && !cue.pocket && Math.hypot(x-cue.x,y-cue.y) < 82) {
+        pointer = {...common,type:'cue'};
+    } else if (mode === 'sling' && hammer && !hammer.flying && Math.hypot(x-sling.x,y-sling.y) < 62) {
+        pointer = {...common,type:'sling',body:hammer,pull:0};
+        hammer.held = true; hammer.transition = null;
+    } else if (mode !== 'pool' && item) {
+        item.held = true; item.transition = null; item.vx = item.vy = item.spin = 0;
+        pointer = {...common,type:'drag',body:item,offsetX:item.x-x,offsetY:item.y-y,
+            history:[{x,y,time:event.timeStamp}],moved:false};
+    }
+    if (!pointer) return;
+    scene.focus({preventScroll:true});
+    scene.setPointerCapture(event.pointerId);
+});
+
+scene.addEventListener('pointermove', event => {
+    const {x,y} = pointerPosition(event);
+    if (!pointer || pointer.id !== event.pointerId) {
+        const target = mode === 'pool' ? cue : mode === 'sling' && hammer && !hammer.flying ? hammer : null;
+        const near = target && Math.hypot(x-target.x,y-target.y) < target.r + 39;
+        scene.style.cursor = destinationHit(x,y) ? 'pointer'
+            : near || (mode !== 'pool' && hitIcon(x,y)) ? 'grab' : 'default';
+        return;
+    }
+    pointer.x = x; pointer.y = y;
+    const body = pointer.body;
+    if (pointer.type === 'drag') {
+        body.x = clamp(x + pointer.offsetX,body.r,W-body.r);
+        body.y = clamp(y + pointer.offsetY,body.r,H-body.r);
+        pointer.moved ||= Math.hypot(x-pointer.fromX,y-pointer.fromY) > 6;
+        pointer.history.push({x,y,time:event.timeStamp});
+        while (pointer.history.length > 1 && pointer.history[0].time < event.timeStamp - 60) pointer.history.shift();
+        if (mode === 'sling' && Math.hypot(body.x-sling.x,body.y-sling.y) < 39) {
+            pointer.type = 'sling'; pointer.pull = 0;
+            if (hammer && !hammer.flying) hammer.visible = false;
+            notice('图标已装上弹弓，向后拉再松手');
+        }
+    }
+    if (pointer.type === 'sling') {
+        const dx = x-sling.x, dy = y-sling.y, distance = Math.hypot(dx,dy);
+        const fraction = Math.min(1,SLING_PULL / Math.max(1,distance));
+        body.x = sling.x + dx*fraction; body.y = sling.y + dy*fraction;
+        const pull = distance * fraction;
+        if (Math.abs(pull-pointer.pull) > 4) synth.play('tension',220+pull*5);
+        pointer.pull = pull;
+    }
+});
+
+scene.addEventListener('pointerup', event => {
+    if (!pointer || pointer.id !== event.pointerId) return;
+    const drag = pointer;
+    pointer = null;
+    if (scene.hasPointerCapture(event.pointerId)) scene.releasePointerCapture(event.pointerId);
+    if (drag.type === 'cue' && cue && !cue.pocket) {
+        const dx = drag.fromX-event.clientX, dy = drag.fromY-event.clientY, distance = Math.hypot(dx,dy);
+        if (distance < 8) return;
+        const pull = Math.min(1,distance/POOL_PULL);
+        const speed = POOL_SPEED * (.37 * pull ** .7 + .63 * pull);
+        cue.vx = dx/distance*speed; cue.vy = dy/distance*speed;
+        synth.play('hit',speed);
+        return;
+    }
+    const body = drag.body;
+    if (!body) return;
+    body.held = false;
+    if (drag.type === 'sling') {
+        const {vx,vy} = slingVelocity(body);
+        if (Math.hypot(vx,vy) > 120) {
+            body.vx = vx; body.vy = vy; body.spin = vx * .003;
+            body.flying = true; body.flightAge = 0;
+            synth.play('launch');
+        } else if (body === hammer) {
+            body.x = sling.x; body.y = sling.y;
+        } else {
+            // A loaded file can stay in the pouch for the next pull.
+            body.held = true;
+            loaded = body;
+        }
+        if (body !== hammer && hammer) hammer.visible = body !== loaded;
+        return;
+    }
+    if (drag.moved) {
+        const last = drag.history[drag.history.length-1], first = drag.history[0];
+        const elapsed = (last.time-first.time)/1000;
+        if (elapsed > 0 && event.timeStamp-last.time < 65) {
+            body.vx = clamp((last.x-first.x)/elapsed,-2300,2300);
+            body.vy = clamp((last.y-first.y)/elapsed,-2300,2300);
+            body.spin = clamp(body.vx*.007,-8,8);
+        }
+    } else {
+        lastClick = {body, time:event.timeStamp};
+    }
+});
+
+let loaded = null;
+scene.addEventListener('pointercancel', () => {
+    cancelPointer();
+    if (hammer) hammer.visible = true;
+});
+scene.addEventListener('dblclick', event => {
+    if (mode !== 'gravity' || gravity !== 'space') return;
+    const body = hitIcon(event.clientX,event.clientY) || (lastClick && event.timeStamp-lastClick.time < 320
+        ? lastClick.body : null);
+    if (body && !body.pocket) api('open',{id:body.item.id}).catch(error => notice(error.message,true));
+});
+
+find('#handle').addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    const handle = event.currentTarget, start = toolbar.getBoundingClientRect();
+    const offsetX = event.clientX - start.left, offsetY = event.clientY - start.top;
+    handle.setPointerCapture(event.pointerId);
+    const move = motionEvent => {
+        toolbar.style.transform = 'none';
+        toolbar.style.left = clamp(motionEvent.clientX-offsetX, 6, Math.max(6,W-toolbar.offsetWidth-6)) + 'px';
+        toolbar.style.top = clamp(motionEvent.clientY-offsetY, 6, Math.max(6,H-toolbar.offsetHeight-6)) + 'px';
+    };
+    handle.addEventListener('pointermove',move);
+    handle.addEventListener('lostpointercapture',() => handle.removeEventListener('pointermove',move),{once:true});
+});
+
+function sync(list, selection) {
+    items.clear();
+    for (const item of list) remember(item);
+    updatePlaySelection(selection);
+}
+async function action(work) {
+    if (!ready || busy) return;
+    busy = true;
+    find('#spawn').disabled = find('#clean').disabled = true;
+    updateCount();
+    try {
+        await work();
+    } catch (error) {
+        notice(error.message,true);
+    } finally {
+        busy = false;
+        find('#spawn').disabled = find('#clean').disabled = false;
+        updateCount();
+    }
+}
+
+function restore(all) {
+    if (!count) return;
+    action(async () => {
+        const result = await api('restore',{mode:all ? 'all' : 'last'});
+        if (result.restoredItems.length) {
+            sync(result.activeItems,result.playSelection);
+            for (const item of result.restoredItems) {
+                bodies.push(new IconBody(item, mode === 'sling' ? bin.x : W-70, H-78));
+            }
+            layout(mode);
+            synth.play('undo');
+        }
+        updateCount(result.undoCount);
+        if (result.blocked?.length) notice('暂时无法复原：' + result.blocked.join('、'),true);
+        else if (result.restoredItems.length) notice('已复原 ' + result.restoredItems.length + ' 个文件');
+    });
+}
+
+async function quit() {
+    if (quitting) return;
+    try {
+        await api('quit',{});
+    } catch (error) {
+        notice(error.message, true);
+        if (ready) return;
+    }
+    quitting = true;
+    notice('游乐场已关闭');
+    window.close();
+}
+
+document.addEventListener('pointerdown', () => synth.start(), {capture:true});
+find('#destination').addEventListener('click',event => {
+    const panel = find('#destinationMenu');
+    if (!panel.hidden) {
+        closeDestinationMenu();
+        return;
+    }
+    const rect = event.currentTarget.getBoundingClientRect();
+    showDestinationMenu(rect.left,rect.bottom+9);
+});
+find('#chooseFolder').addEventListener('click',() => changeDestination('folder'));
+find('#useTrash').addEventListener('click',() => changeDestination('trash'));
+find('#noDestination').addEventListener('click',() => changeDestination('none'));
+find('#playFiles').addEventListener('click',showPlayFiles);
+find('#closeFiles').addEventListener('click',() => find('#fileDialog').close());
+find('#applyFiles').addEventListener('click',() => applyPlayFiles('custom'));
+find('#browseFiles').addEventListener('click',browsePlayFiles);
+find('#autoFiles').addEventListener('click',() => applyPlayFiles('desktop'));
+find('#clearFiles').addEventListener('click',() => {
+    choiceEdited = true;
+    fileChoices.clear();
+    fileFeedback('');
+    find('#fileList').querySelectorAll('input').forEach(input => { input.checked = false; });
+    updateFileCount();
+});
+document.addEventListener('pointerdown',event => {
+    if (!find('#destinationMenu').contains(event.target) && !find('#destination').contains(event.target)) {
+        closeDestinationMenu();
+    }
+},{capture:true});
+document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click',() => {
+    if (mode !== button.dataset.mode && ready) layout(button.dataset.mode);
+}));
+find('#protect').addEventListener('click',event => {
+    protectedFiles = !protectedFiles;
+    event.currentTarget.setAttribute('aria-pressed',String(protectedFiles));
+    event.currentTarget.textContent = '🛡️ 文件保护：' + (protectedFiles ? '开' : '关');
+    setControls();
+});
+find('#undo').addEventListener('click',event => restore(event.shiftKey));
+find('#spawn').addEventListener('click',() => action(async () => {
+    const result = await api('spawn-dummies',{});
+    sync(result.activeItems,result.playSelection);
+    updateCount(result.undoCount);
+    layout(mode);
+    const picked = result.playSelection.mode === 'custom';
+    notice('桌面已有 ' + result.items.length + ' 个试玩靶子' + (picked ? '，可在参赛文件中添加' : ''));
+}));
+find('#clean').addEventListener('click',() => action(async () => {
+    const result = await api('clean-dummies',{});
+    sync(result.activeItems,result.playSelection);
+    updateCount(result.undoCount);
+    layout(mode);
+    notice(result.failures.length ? '暂时无法清理：' + result.failures.join('、')
+        : '已清理 ' + result.cleanedIds.length + ' 个试玩靶子',Boolean(result.failures.length));
+}));
+find('#collapse').addEventListener('click',() => setGravity('collapse'));
+find('#space').addEventListener('click',() => setGravity('space'));
+find('#shake').addEventListener('click',kickAll);
+find('#rebuild').addEventListener('click',() => layout('sling'));
+find('#quit').addEventListener('click',quit);
+window.addEventListener('keydown',event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.repeat || find('#fileDialog').open) return;
+    const key = event.key.toLowerCase();
+    if (key === 'escape' && !find('#destinationMenu').hidden) {
+        closeDestinationMenu();
+        find('#destination').focus();
+    } else if (key === 'escape') quit();
+    else if (ready && ['1','2','3'].includes(key)) layout(['pool','gravity','sling'][Number(key)-1]);
+    else if (key === 'z') restore(event.shiftKey);
+    else if (key === 'r' && mode === 'sling') layout('sling');
+    else return;
+    event.preventDefault();
+});
+
+async function start() {
+    resize();
+    requestAnimationFrame(frame);
+    try {
+        if (!token) throw Error('请从启动器打开桌面游乐场');
+        const state = await api('init');
+        if (state.hasWallpaper) {
+            const image = new Image();
+            image.style.objectFit = state.wallpaperFit || 'cover';
+            image.addEventListener('load', () => find('#wallpaper').append(image), {once:true});
+            image.src = asset('/api/wallpaper');
+        }
+        if (state.safeLockTargetsOnly !== protectedFiles) find('#protect').click();
+        sync(state.items,state.playSelection);
+        updateDestination(state.destination);
+        updateCount(state.undoCount);
+        layout('pool',false);
+        await api('window-ready',{});
+        ready = true;
+        setInterval(() => { if (!quitting) api('window-ready',{}).catch(() => {}); }, 10_000);
+    } catch (error) {
+        notice(error.message,true);
+    }
+}
+start();
+</script>
+</body>
+</html>
